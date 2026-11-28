@@ -24,6 +24,8 @@ npm run dev        # 启动，浏览器打开 http://localhost:3000
 
 **生产部署**只需换三处：`DATABASE_URL` 改 PostgreSQL、`schema.prisma` 的 `provider` 改 `postgresql`、`SESSION_SECRET` 换成随机长串（命令见 `.env.example` 注释）。
 
+> 依赖以 `package-lock.json` 为准（npm）。`.npmrc` 里保留了一条 pnpm 专用配置（`node-linker=hoisted`），是早期在 Windows 上绕符号链接权限留下的，用 npm 装可以无视它。
+>
 > 若 `pnpm` 报 `拒绝访问 (os error 5)`，是 Windows 上脚本执行受限，改用 `npm run` 即可；命令也可直接写成 `node node_modules/next/dist/bin/next dev`。
 
 ---
