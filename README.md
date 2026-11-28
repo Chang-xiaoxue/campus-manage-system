@@ -9,22 +9,40 @@
 
 ## 一、快速开始
 
+### Windows 最省事：双击 `启动.cmd`
+
+脚本会自己找 Node（系统装了就用系统的，没装就用 WorkBuddy 便携版），缺依赖就装、缺 `.env` 就建、缺构建就编译，最后等页面真能访问了再打开浏览器。
+
+- **直接双击** → 演示模式（生产构建，页面秒开，占内存少）
+- **`启动.cmd dev`** → 开发模式（改代码自动重编译，首次打开每个页面要等编译）
+
+### 命令行方式
+
 ```bash
 git clone git@github.com:Chang-xiaoxue/campus-manage-system.git
 cd campus-manage-system
 
-npm install        # 首次，约 1 分钟
+npm install        # 首次
 npm run setup      # 自动创建 .env + 生成 Prisma 客户端 + 建表 + 灌演示数据
-npm run dev        # 启动，浏览器打开 http://localhost:3000
+npm run dev        # 开发模式，http://localhost:3000
 ```
 
 启动后应看到登录页，四个角色可直接点进去（密码统一 `123456`，演示模式不校验）。
+
+**演示 / 答辩建议用生产构建**，比开发模式快一个量级：
+
+| | 首次打开 | 之后每次 | 内存 |
+|---|---|---|---|
+| `npm run dev` | 每个页面 30-60 秒（现编译） | 0.5-1 秒 | 高 |
+| `npm run build` + `npm run start` | 构建一次性 1-2 分钟 | **0.05 秒** | 低 |
+
+> 8GB 内存的机器上，开发模式首次编译大页面可能触发 `RangeError: Array buffer allocation failed`（内存不足）。演示请用生产模式，或先关掉占内存的程序。
 
 `setup` 是幂等的：`.env` 已存在不会覆盖，表结构按 schema 对齐，种子数据会**先清空再重建**——所以别在有真实数据的库上跑。
 
 **生产部署**只需换三处：`DATABASE_URL` 改 PostgreSQL、`schema.prisma` 的 `provider` 改 `postgresql`、`SESSION_SECRET` 换成随机长串（命令见 `.env.example` 注释）。
 
-> 依赖以 `package-lock.json` 为准（npm）。`.npmrc` 里保留了一条 pnpm 专用配置（`node-linker=hoisted`），是早期在 Windows 上绕符号链接权限留下的，用 npm 装可以无视它。
+> 依赖以 `package-lock.json` 为准（npm）。`.npmrc` 里保留了几条 pnpm 专用配置（`node-linker=hoisted` 等），是早期在 Windows 上绕符号链接权限留下的，用 npm 装可以无视。
 >
 > 若 `pnpm` 报 `拒绝访问 (os error 5)`，是 Windows 上脚本执行受限，改用 `npm run` 即可；命令也可直接写成 `node node_modules/next/dist/bin/next dev`。
 
