@@ -1,0 +1,278 @@
+// 校园数智化管理平台 · 数据模型
+// 说明：开发用 SQLite（不支持原生 enum），角色/状态用 String + 应用层常量校验。
+//      切 PostgreSQL 时把 provider 改为 "postgresql" 即可，String 字段可直接换成 enum。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── 组织与权限 ───────────────────────────
+
+model Dept {
+  id        String   @id @default(cuid())
+  name      String
+  type      String // PROPERTY 物业 | COMMUNITY 社区处 | LOGISTICS 后勤 | OTHER
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  users   User[]
+  tickets Ticket[]
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String   @unique
+  password  String // bcrypt hash
+  role      String // STAFF 师生 | PROPERTY 物业 | COMMUNITY 社区处 | LEADER 领导
+  title     String? // 职务描述，如"物业主管"
+  deptId    String?
+  avatar    String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  dept Dept? @relation(fields: [deptId], references: [id])
+
+  inspections     Inspect[]    @relation("InspectInspector")
+  createdTickets  Ticket[]     @relation("TicketCreator")
+  assignedTickets Ticket[]     @relation("TicketAssignee")
+  ticketLogs      TicketLog[]  @relation("LogActor")
+  workLogs        WorkLog[]
+  safetyPlans     SafetyPlan[]
+
+  @@index([role])
+}
+
+// ─────────────────────────── 空间（四色图底座） ───────────────────────────
+
+model Building {
+  id      String  @id @default(cuid())
+  name    String // 1 号楼
+  code    String  @unique // B01
+  orderNo Int     @default(0)
+  active  Boolean @default(true)
+
+  zones Zone[]
+}
+
+model Zone {
+  id         String  @id @default(cuid())
+  name       String // 1号楼东片区
+  buildingId String
+  shapeJson  String? // 简化几何 {x,y,w,h}，有真实平面图后可换 polygon
+  area       Float?
+  active     Boolean @default(true) // 停用后不再出现在派单/检查下拉，但历史记录保留
+
+  building Building @relation(fields: [buildingId], references: [id])
+
+  inspections Inspect[]
+  tickets     Ticket[]
+
+  @@index([buildingId])
+}
+
+// ─────────────────────────── 检查评价（一期核心） ───────────────────────────
+
+model InspectTemplate {
+  id      String  @id @default(cuid())
+  name    String // 物业服务月度检查表
+  version Int     @default(1)
+  active  Boolean @default(true)
+
+  items       InspectItem[]
+  inspections Inspect[]
+}
+
+model InspectItem {
+  id         String  @id @default(cuid())
+  templateId String
+  category   String // 卫生保洁 | 垃圾清运 | 环境秩序 | 消防通道
+  name       String
+  weight     Float   @default(1)
+  fullScore  Float   @default(10)
+  criteria   String? // 评分标准描述
+
+  template InspectTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  scores   InspectScore[]
+
+  @@index([templateId])
+}
+
+model Inspect {
+  id          String    @id @default(cuid())
+  templateId  String
+  zoneId      String
+  inspectorId String
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  totalScore  Float     @default(0)
+  level       String? // A 优秀 | B 良好 | C 一般 | D 差
+  status      String    @default("DRAFT") // DRAFT | SUBMITTED | REVIEWED
+  remark      String?
+
+  template  InspectTemplate @relation(fields: [templateId], references: [id])
+  zone      Zone            @relation(fields: [zoneId], references: [id])
+  inspector User            @relation("InspectInspector", fields: [inspectorId], references: [id])
+
+  scores InspectScore[]
+  issues Ticket[]
+
+  @@index([zoneId, submittedAt])
+  @@index([status])
+}
+
+model InspectScore {
+  id        String  @id @default(cuid())
+  inspectId String
+  itemId    String
+  score     Float
+  deduction Float   @default(0)
+  note      String? // 扣分必须写理由
+  photos    String? // 扣分现场照片，JSON 数组；扣分必传
+
+  inspect Inspect     @relation(fields: [inspectId], references: [id], onDelete: Cascade)
+  item    InspectItem @relation(fields: [itemId], references: [id])
+
+  @@index([inspectId])
+}
+
+// ─────────────────────────── 工单（一套引擎驱动七类业务） ───────────────────────────
+
+model Ticket {
+  id       String  @id @default(cuid())
+  code     String  @unique // T20260101-0001
+  type     String // INSPECT_ISSUE | REPAIR | COMPLAINT | SAFETY | WORKLOG
+  title    String
+  desc     String
+  location String?
+  zoneId   String?
+  status   String  @default("PENDING") // PENDING | ASSIGNED | PROCESSING | CONFIRMING | DONE | ARCHIVED
+  priority String  @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+
+  sourceType String? // INSPECTION 检查发现 | SELF 主动上报
+  sourceId   String?
+  inspectId  String?
+  meta       String? // 业务专属字段 JSON，字段定义见 lib/workflow/types.ts
+
+  creatorId  String
+  assigneeId String?
+  deptId     String?
+  dueAt      DateTime?
+  closedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inspect  Inspect? @relation(fields: [inspectId], references: [id])
+  zone     Zone?    @relation(fields: [zoneId], references: [id])
+  creator  User     @relation("TicketCreator", fields: [creatorId], references: [id])
+  assignee User?    @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  dept     Dept?    @relation(fields: [deptId], references: [id])
+
+  logs     TicketLog[]
+  feedback Feedback?
+
+  @@index([status, type])
+  @@index([zoneId])
+  @@index([assigneeId])
+  @@index([createdAt])
+}
+
+model TicketLog {
+  id         String  @id @default(cuid())
+  ticketId   String
+  fromStatus String?
+  toStatus   String
+  action     String // CREATE | ASSIGN | START | REPLY | TRANSFER | RETURN | CONFIRM | ARCHIVE | COMMENT
+  note       String?
+  photos     String? // JSON 数组字符串
+  stage      String  @default("NONE") // BEFORE 整改前 | AFTER 整改后 | NONE
+  actorId    String
+  createdAt  DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor  User   @relation("LogActor", fields: [actorId], references: [id])
+
+  @@index([ticketId, createdAt])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  ticketId  String   @unique
+  rating    Int // 1-5
+  comment   String?
+  createdAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────── 其余模块（二期填充） ───────────────────────────
+
+model WorkLog {
+  id              String   @id @default(cuid())
+  userId          String
+  category        String // 勘查现场 | 矛盾调解 | 电梯更新 | 接洽来访 | 其他
+  content         String
+  occurredAt      DateTime
+  relatedTicketId String?
+  photos          String?
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([occurredAt])
+}
+
+model SafetyPlan {
+  id        String  @id @default(cuid())
+  title     String
+  year      Int
+  content   String
+  ownerId   String
+  active    Boolean @default(true)
+
+  owner   User           @relation(fields: [ownerId], references: [id])
+  records SafetyRecord[]
+}
+
+model SafetyRecord {
+  id         String   @id @default(cuid())
+  planId     String
+  type       String // 安全宣传 | 消防通道清理 | 应急演练 | 隐患排查 | 重点人群走访
+  occurredAt DateTime
+  desc       String
+  photos     String?
+  createdAt  DateTime @default(now())
+
+  plan SafetyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([occurredAt])
+}
+
+model StandardItem {
+  id          String    @id @default(cuid())
+  module      String // 零星维修 | 大修基金
+  title       String
+  content     String
+  effectiveAt DateTime?
+  active      Boolean   @default(true)
+
+  @@index([module])
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  ownerType String // TICKET | INSPECT | SAFETY
+  ownerId   String
+  url       String
+  mime      String?
+  size      Int?
+  createdAt DateTime @default(now())
+
+  @@index([ownerType, ownerId])
+}
