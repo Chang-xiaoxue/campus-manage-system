@@ -24,7 +24,33 @@ async function cookie(uid, role, name) {
   return `cm_session=${t}`;
 }
 
-const [A, B, prop, com, ticketA, ticketB, titleB] = process.argv.slice(2);
+// 参数可省略：不传就按种子数据里的固定角色自动取，传了则以传入为准
+// 用法：node scripts/acceptance/permission-check.mjs
+let [A, B, prop, com, ticketA, ticketB, titleB] = process.argv.slice(2);
+
+if (!A) {
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient();
+  const byName = async (n) => {
+    const u = await prisma.user.findFirst({ where: { name: n } });
+    if (!u) throw new Error(`找不到用户「${n}」，请先跑 npm run db:seed`);
+    return u;
+  };
+  const [ua, ub, uprop, ucom] = await Promise.all(
+    ["张明远", "王雨桐", "陈建国", "周敏"].map(byName)
+  );
+  // 王雨桐名下必须有一张工单，否则「越权访问他人单」这条无从验证
+  const tb = await prisma.ticket.findFirst({
+    where: { creatorId: ub.id },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!tb) throw new Error(`「${ub.name}」名下没有工单，无法验证越权访问`);
+  [A, B, prop, com] = [ua.id, ub.id, uprop.id, ucom.id];
+  ticketB = tb.id;
+  titleB = tb.title;
+  await prisma.$disconnect();
+  console.log(`自动取参：王雨桐的工单 = ${tb.title}\n`);
+}
 
 const actors = {
   张明远: await cookie(A, "STAFF", "张明远"),
@@ -34,7 +60,7 @@ const actors = {
 };
 
 async function get(path, ck) {
-  const res = await fetch("${BASE}" + path, {
+  const res = await fetch(`${BASE}` + path, {
     headers: { cookie: ck },
     redirect: "manual",
   });

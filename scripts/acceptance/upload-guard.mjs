@@ -13,7 +13,21 @@ const env = Object.fromEntries(
     })
 );
 
-const token = await new SignJWT({ uid: process.argv[2], role: "COMMUNITY", name: "上传自检" })
+// 参数可省略：不传就自动取一个能上传的账号
+let uploaderId = process.argv[2];
+if (!uploaderId) {
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient();
+  const u = await prisma.user.findFirst({
+    where: { role: { in: ["COMMUNITY", "PROPERTY"] } },
+  });
+  if (!u) throw new Error("找不到可用账号，请先跑 npm run db:seed");
+  uploaderId = u.id;
+  await prisma.$disconnect();
+  console.log(`自动取参：上传人=${u.name}\n`);
+}
+
+const token = await new SignJWT({ uid: uploaderId, role: "COMMUNITY", name: "上传自检" })
   .setProtectedHeader({ alg: "HS256" })
   .setIssuedAt()
   .setExpirationTime("1h")
@@ -24,7 +38,7 @@ const cookie = `cm_session=${token}`;
 async function post(files) {
   const fd = new FormData();
   for (const f of files) fd.append("files", f);
-  const res = await fetch("${BASE}/api/upload", {
+  const res = await fetch(`${BASE}/api/upload`, {
     method: "POST",
     headers: { cookie },
     body: fd,
@@ -81,6 +95,6 @@ async function post(files) {
   );
   const fd = new FormData();
   fd.append("files", new File([png], "x.png", { type: "image/png" }));
-  const res = await fetch("${BASE}/api/upload", { method: "POST", body: fd });
+  const res = await fetch(`${BASE}/api/upload`, { method: "POST", body: fd });
   console.log(`${res.status === 401 ? "✓" : "✗"} 未登录上传被拒  HTTP ${res.status}`);
 }

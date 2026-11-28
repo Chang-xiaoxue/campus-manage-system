@@ -24,7 +24,19 @@ async function cookie(uid, role) {
   return `cm_session=${t}`;
 }
 
-const [staffId, comId] = process.argv.slice(2);
+// 参数可省略：不传就自动取一个师生和一个社区处账号
+let [staffId, comId] = process.argv.slice(2);
+if (!staffId || !comId) {
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient();
+  const s = await prisma.user.findFirst({ where: { role: "STAFF" } });
+  const c = await prisma.user.findFirst({ where: { role: "COMMUNITY" } });
+  if (!s || !c) throw new Error("找不到师生/社区处账号，请先跑 npm run db:seed");
+  staffId = s.id;
+  comId = c.id;
+  await prisma.$disconnect();
+  console.log(`自动取参：师生=${s.name}  社区处=${c.name}\n`);
+}
 const staff = await cookie(staffId, "STAFF");
 const com = await cookie(comId, "COMMUNITY");
 
@@ -37,7 +49,7 @@ const check = (label, cond, detail = "") => {
 const clean = (h) => h.replace(/<!-- -->/g, "");
 
 async function page(path, ck) {
-  const res = await fetch("${BASE}" + path, { headers: { cookie: ck } });
+  const res = await fetch(`${BASE}` + path, { headers: { cookie: ck } });
   return { status: res.status, html: clean(await res.text()) };
 }
 
@@ -77,7 +89,7 @@ async function page(path, ck) {
 
 // 5. 导出：正常（社区处）
 {
-  const res = await fetch("${BASE}/api/export/ticket", {
+  const res = await fetch(`${BASE}/api/export/ticket`, {
     headers: { cookie: com },
   });
   const buf = Buffer.from(await res.arrayBuffer());
@@ -93,7 +105,7 @@ async function page(path, ck) {
 
 // 6. 导出权限：师生只导出自己的
 {
-  const api = await fetch("${BASE}/api/export/ticket", { headers: { cookie: staff } });
+  const api = await fetch(`${BASE}/api/export/ticket`, { headers: { cookie: staff } });
   const csv = await api.text();
   const rows = csv.trim().split("\r\n").length - 1;
   const { PrismaClient } = await import("@prisma/client");
@@ -105,19 +117,19 @@ async function page(path, ck) {
 
 // 7. 无 cookie → 401
 {
-  const res = await fetch("${BASE}/api/export/ticket");
+  const res = await fetch(`${BASE}/api/export/ticket`);
   check("未登录导出被拒", res.status === 401, `HTTP ${res.status}`);
 }
 
 // 8. 未知类型 → 404
 {
-  const res = await fetch("${BASE}/api/export/foo", { headers: { cookie: com } });
+  const res = await fetch(`${BASE}/api/export/foo`, { headers: { cookie: com } });
   check("未知导出类型 404", res.status === 404, `HTTP ${res.status}`);
 }
 
 // 9. 关键字带进导出
 {
-  const res = await fetch("${BASE}/api/export/ticket?status=PENDING", {
+  const res = await fetch(`${BASE}/api/export/ticket?status=PENDING`, {
     headers: { cookie: com },
   });
   const csv = await res.text();
