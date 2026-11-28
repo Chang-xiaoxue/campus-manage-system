@@ -2,7 +2,8 @@ import type { Role, TicketStatus } from "@/lib/constants";
 
 /**
  * 统一状态机定义
- * 七类业务共用这一个状态机，差异只在「谁能做」和「必填什么」。
+ * 四类业务（检查问题 / 报修 / 投诉 / 隐患）共用这一个状态机，
+ * 差异只在「谁能做」和「必填什么」。
  */
 
 export type ActionName =

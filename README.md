@@ -93,14 +93,14 @@ npm run dev        # 启动，浏览器打开 http://localhost:3000
 ## 五、项目结构
 
 ```
-D:\manage system\
-├── prisma\
+campus-manage-system/
+├── prisma/
 │   ├── schema.prisma          全部数据模型（覆盖 7 个业务模块）
 │   └── seed.ts                演示数据：8 用户 / 6 楼宇 / 12 片区 / 24 次检查 / 43 张工单
-├── src\
-│   ├── app\
-│   │   ├── login\             登录（含角色一键进入）
-│   │   ├── (console)\         后台外壳（侧边栏 + 顶栏）
+├── src/
+│   ├── app/
+│   │   ├── login/             登录（含角色一键进入）
+│   │   ├── (console)/         后台外壳（侧边栏 + 顶栏）
 │   │   │   ├── dashboard      工作台（按角色差异化）
 │   │   │   ├── zone-map       四色分片图 ★
 │   │   │   ├── inspection     检查评价（列表 / 打分 / 结果）
@@ -116,24 +116,24 @@ D:\manage system\
 │   │   │       ├── zones      楼宇与片区
 │   │   │       ├── templates  检查表 + [id] 检查项
 │   │   │       └── standards  公示条目
-│   │   ├── api\upload         图片上传接口（本地磁盘，生产换对象存储）
+│   │   ├── api/upload         图片上传接口（本地磁盘，生产换对象存储）
 │   │   └── screen             数据大屏（免登录，便于投屏）
-│   ├── components\
-│   │   ├── ui\                基础组件（Button / Card / Table / Dialog / PhotoUpload …）
-│   │   └── biz\               业务组件（ZoneMap / Timeline / ActionPanel / TicketCreate …）
-│   └── lib\
-│       ├── workflow\          ★ 工单引擎（states / types / guard / engine）
-│       ├── score\             评分与四色等级换算
-│       ├── auth\              会话与 RBAC
+│   ├── components/
+│   │   ├── ui/                基础组件（Button / Card / Table / Dialog / PhotoUpload …）
+│   │   └── biz/               业务组件（ZoneMap / Timeline / ActionPanel / TicketCreate …）
+│   └── lib/
+│       ├── workflow/          ★ 工单引擎（states / types / guard / engine）
+│       ├── score/             评分与四色等级换算
+│       ├── auth/              会话与 RBAC
 │       ├── access.ts          ★ 数据级可见范围唯一真源
 │       ├── validation.ts      表单取值与校验
 │       ├── constants.ts       全站字典（角色 / 状态 / 类型 / 等级）
 │       └── db.ts              Prisma 单例
-├── scripts\
+├── scripts/
 │   ├── gc-uploads.mjs         孤儿图片清理
-│   └── acceptance\            验收脚本（状态机 / 权限 / 列表导出 / 后台）
-├── docs\                      四份设计文档
-└── .tmp\                      本地临时脚本（不入库）
+│   └── acceptance/            验收脚本（状态机 / 权限 / 列表导出 / 后台）
+├── docs/                      四份设计文档
+└── .tmp/                      本地临时脚本（不入库）
 ```
 
 ---
@@ -144,7 +144,7 @@ D:\manage system\
 |---|---|---|
 | 检查评价 | 模板化打分、加权总分、四色定级、扣分自动生成整改单、历史趋势 | 完整 |
 | 四色分片图 | 12 片区着色、未闭环告警、点击抽屉看明细 | 完整 |
-| 工单引擎 | 6 状态 8 动作、按角色与状态校验、全过程留痕 | 完整 |
+| 工单引擎 | 6 状态 9 动作、按角色与状态校验、全过程留痕 | 完整 |
 | 维修报修 | 发起报修（维修类型 / 室内外范围 / 现场照片）、派单、处置、回访 | 完整 |
 | 投诉建议 | 提交意见、受理转办、回复、发起人评价 | 完整 |
 | 安全工作 | 方案编制与修订、隐患上报、工作记录登记 | 完整 |
@@ -177,7 +177,7 @@ D:\manage system\
 
 差异只体现在 `TYPE_CONFIG` 的一张配置表里（字段、默认时限、可发起角色）。校验逻辑集中在 `src/lib/workflow/guard.ts`，落库与留痕集中在 `engine.ts`。
 
-验证方式：`npm run verify` —— 8 个用例，覆盖「跳步」「越权」「非发起人确认」等非法流转。
+验证方式：`npm run verify` —— 12 条用例，覆盖「跳步」「越权」「非责任人处置」「无照片回复」等非法流转。
 
 ### 2. 四色分片图
 
@@ -296,7 +296,7 @@ dev server 正占用 Prisma 引擎文件。先停掉 dev 再执行。
 
 ## 十二、代码仓库
 
-代码用 Git 管理，按模块分段提交，提交历史即开发过程记录：
+代码用 Git 管理，按模块分段提交，**提交历史即开发过程记录**（共 16 次）：
 
 ```
 chore: 工程脚手架与开发配置
@@ -309,22 +309,29 @@ feat(console): 工作台、检查评价、工单中心与四色分片图
 feat(console): 报修、投诉建议、安全工作、日常工作与标准公示
 feat(admin): 用户与配置后台（六块 CRUD）
 chore: 孤儿上传图片清理脚本
-docs: 设计文档与 README
+chore(test): 验收脚本归档并接入 npm scripts
+docs: 补充后台配置规则、验收命令与仓库说明
+docs: 按课程设计模板撰写设计报告
+chore: 保留上传目录占位文件
+fix(setup): 克隆后缺 .env 导致 setup 首步失败
+chore(deps): 补上 package-lock.json，锁定 233 个依赖版本
 ```
 
 **不入库的东西**（见 `.gitignore`）：`node_modules/`、`.next/`、`prisma/dev.db`、`.env`、`public/uploads/*`、`.tmp/`。
 数据库是 `db push + seed` 重建的产物，环境变量走 `.env.example` 复制，都不该进仓库。
 
+托管地址：**https://github.com/Chang-xiaoxue/campus-manage-system**
+
 ```bash
-cp .env.example .env      # Windows: copy .env.example .env
-npm install
-npm run setup             # 建表 + 灌演示数据
-npm run dev
+git clone git@github.com:Chang-xiaoxue/campus-manage-system.git
+# 或用 HTTPS：
+# git clone https://github.com/Chang-xiaoxue/campus-manage-system.git
 ```
 
-远程仓库与日常提交：
+日常提交：
 
 ```bash
-git remote add origin git@github.com:<用户名>/<仓库名>.git
-git push -u origin main
+git add <file>
+git commit -m "type(scope): 说明"
+git push
 ```
