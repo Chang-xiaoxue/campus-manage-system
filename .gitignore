@@ -1,0 +1,36 @@
+# 依赖
+node_modules/
+# 早期 pnpm 装坏后重建的残留目录，不属于工程产物
+node_modules_old_broken/
+
+# 构建产物
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# 包管理器缓存（本项目把 npm 缓存放本地，避免写 C 盘）
+.npm-cache/
+.pnpm-store/
+.pnpm-cache/
+.pnpm-state/
+
+# 临时脚本与验收记录
+.tmp/
+
+# 本地数据库（由 prisma db push + seed 重建，不入库）
+prisma/dev.db
+prisma/dev.db-journal
+
+# 上传文件（运行时产生）
+public/uploads/*
+!public/uploads/.gitkeep
+
+# 环境变量（含密钥，仅提交 .env.example）
+.env
+.env.local
+.env.*.local
+
+*.log
+.DS_Store
+Thumbs.db
