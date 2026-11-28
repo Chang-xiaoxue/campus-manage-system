@@ -10,14 +10,19 @@
 ## 一、快速开始
 
 ```bash
-cd "D:\manage system"
+git clone git@github.com:Chang-xiaoxue/campus-manage-system.git
+cd campus-manage-system
 
-npm install        # 首次
-npm run setup      # 生成 Prisma 客户端 + 建表 + 灌演示数据
+npm install        # 首次，约 1 分钟
+npm run setup      # 自动创建 .env + 生成 Prisma 客户端 + 建表 + 灌演示数据
 npm run dev        # 启动，浏览器打开 http://localhost:3000
 ```
 
-三分钟后你应该看到登录页，四个角色可直接点进去。
+启动后应看到登录页，四个角色可直接点进去（密码统一 `123456`，演示模式不校验）。
+
+`setup` 是幂等的：`.env` 已存在不会覆盖，表结构按 schema 对齐，种子数据会**先清空再重建**——所以别在有真实数据的库上跑。
+
+**生产部署**只需换三处：`DATABASE_URL` 改 PostgreSQL、`schema.prisma` 的 `provider` 改 `postgresql`、`SESSION_SECRET` 换成随机长串（命令见 `.env.example` 注释）。
 
 > 若 `pnpm` 报 `拒绝访问 (os error 5)`，是 Windows 上脚本执行受限，改用 `npm run` 即可；命令也可直接写成 `node node_modules/next/dist/bin/next dev`。
 
