@@ -150,6 +150,8 @@ campus-manage-system/
 │       ├── constants.ts       全站字典（角色 / 状态 / 类型 / 等级）
 │       └── db.ts              Prisma 单例
 ├── scripts/
+│   ├── serve.mjs              启动入口（先探端口，占用了会说人话）
+│   ├── prepare-env.mjs        首次克隆时补 .env
 │   ├── gc-uploads.mjs         孤儿图片清理
 │   └── acceptance/            验收脚本（状态机 / 权限 / 列表导出 / 后台）
 ├── docs/                      四份设计文档
@@ -270,7 +272,8 @@ assertTicketVisible(id, user) // 详情内部复用同一个 where 做断言
 
 | 命令 | 作用 |
 |---|---|
-| `npm run dev` | 启动开发服务器（3000 端口） |
+| `npm run dev` | 启动开发服务器（改代码自动重编译，3000 端口） |
+| `npm run start` | 启动生产服务器（需先 `build`，页面秒开） |
 | `npm run build` | 生产构建 |
 | `npm run setup` | 生成客户端 + 建表 + 灌数据（一条龙） |
 | `npm run db:seed` | 重置演示数据 |
@@ -292,8 +295,25 @@ Windows 对符号链接与脚本执行有限制。项目已在 `.npmrc` 设置 `
 **Q：`npm run db:generate` 报 `EPERM rename query_engine`**
 dev server 正占用 Prisma 引擎文件。先停掉 dev 再执行。
 
-**Q：端口被占用**
-`node node_modules/next/dist/bin/next dev -p 3001`。
+**Q：`npm run start` 报 `EADDRINUSE: address already in use :::3000`**
+3000 端口已经有人在用，通常是上一次的服务没退干净，或者双击了两次 `启动.cmd`。
+
+新版启动入口会先探端口，分两种情况提示：
+
+- **占用者就是本项目** → 直接告诉你「服务已经在运行了，地址 http://localhost:3000」，并以退出码 0 结束（这是最常见的情况，不是错误）
+- **被别的程序占用** → 打印占用的 PID 和处理命令
+
+手动排查：
+
+```bash
+netstat -ano | findstr :3000     # 最后一列是 PID
+taskkill /PID <PID> /F           # 换成上面查到的 PID
+```
+
+> 注意：直接关掉终端窗口**不一定**会结束服务进程，尤其是用了 `npm run start` 之后；`Ctrl+C` 才是干净退出的方式。
+
+**Q：换个端口跑**
+`set PORT=3001 && npm run start`（PowerShell 用 `$env:PORT=3001; npm run start`）。启动入口会读 `PORT` 环境变量。
 
 **Q：数据库想重置**
 删掉 `prisma/dev.db`，再跑 `npm run setup`。
