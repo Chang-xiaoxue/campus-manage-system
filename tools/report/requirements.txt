@@ -1,0 +1,5 @@
+# 设计报告生成工具的依赖
+# 安装（装到本目录 pylibs，不污染系统 Python）：
+#   python -m pip install --target tools/report/pylibs -r tools/report/requirements.txt
+python-docx==1.2.0
+Pillow>=10.0

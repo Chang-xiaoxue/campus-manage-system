@@ -17,7 +17,9 @@
     "verify:perm": "node scripts/acceptance/permission-check.mjs",
     "verify:list": "node scripts/acceptance/phase2-check.mjs",
     "verify:admin": "node scripts/acceptance/admin-check.mjs",
-    "uploads:gc": "node scripts/gc-uploads.mjs"
+    "uploads:gc": "node scripts/gc-uploads.mjs",
+    "report": "python tools/report/build_report.py && python tools/report/clean_docx.py",
+    "report:figs": "python tools/report/make_figs.py"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

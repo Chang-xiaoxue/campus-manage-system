@@ -18,6 +18,13 @@ build/
 # 临时脚本与验收记录
 .tmp/
 
+# 报告工具的本地依赖（pip --target 装在这里，不入库）
+tools/report/pylibs/
+tools/report/__pycache__/
+# 报告的临时稿与生成中间文件
+tools/report/_test.docx
+*.docx.building
+
 # 本地数据库（由 prisma db push + seed 重建，不入库）
 prisma/dev.db
 prisma/dev.db-journal

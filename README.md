@@ -154,9 +154,19 @@ campus-manage-system/
 │   ├── prepare-env.mjs        首次克隆时补 .env
 │   ├── gc-uploads.mjs         孤儿图片清理
 │   └── acceptance/            验收脚本（状态机 / 权限 / 列表导出 / 后台）
-├── docs/                      四份设计文档
+├── docs/                      设计文档与设计报告（.docx）
+├── tools/report/              ★ 设计报告生成工具（Python + python-docx）
+│   ├── build_report.py        正文内容（1.1 万字 / 9 表 / 4 图）
+│   ├── report_lib.py          排版层：克隆模板样式、替换封面、h1/h2/para/table
+│   ├── make_figs.py           画 3 张示意图 → figs/
+│   ├── clean_docx.py          裁掉模板残留图片
+│   ├── inspect_*.py           模板排查工具（大纲 / 样式 / 封面）
+│   └── README.md              改封面、改正文、重新生成都在这
 └── .tmp/                      本地临时脚本（不入库）
 ```
+
+> 报告工具是独立的 Python 脚本，只用于生成 `docs/` 里的 Word 文档，与系统的运行时代码
+> （TypeScript）互不依赖。用法见 **`tools/report/README.md`**。
 
 ---
 
@@ -282,6 +292,8 @@ assertTicketVisible(id, user) // 详情内部复用同一个 where 做断言
 | `node scripts/acceptance/permission-check.mjs` | 越权访问验收（需 dev 已启动） |
 | `node scripts/acceptance/phase2-check.mjs` | 分页 / 筛选 / 导出验收 |
 | `node scripts/acceptance/admin-check.mjs` | 后台 CRUD 与配置停用行为验收 |
+| `npm run report` | 重新生成设计报告（`docs/校园数智化管理平台-设计报告.docx`） |
+| `npm run report:figs` | 重画报告里的 3 张示意图 |
 
 > 后三个脚本默认连 `http://127.0.0.1:3000`，换端口时加 `BASE_URL=http://127.0.0.1:3001`。
 
