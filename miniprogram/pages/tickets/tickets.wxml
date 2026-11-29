@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="sticky">
+    <view class="search">
+      <view class="search-icon">搜</view>
+      <input class="search-input" placeholder="搜索标题或单号" placeholder-class="ph" value="{{keyword}}" bindinput="onSearch" confirm-type="search" />
+    </view>
+
+    <view class="seg">
+      <view wx:for="{{scopeTabs}}" wx:key="key" class="seg-item {{scope === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="onScope">
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+
+    <scroll-view class="chips" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view wx:for="{{typeTabs}}" wx:key="key" class="chip {{type === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="onType">{{item.label}}</view>
+    </scroll-view>
+  </view>
+
+  <view class="count-bar">
+    <text class="count-text">{{scopeLabel}} · {{total}} 条</text>
+    <text class="count-add" bindtap="goCreate">+ 上报</text>
+  </view>
+
+  <view wx:if="{{list.length === 0}}" class="empty card">
+    <text class="empty-title">没有符合条件的工单</text>
+    <text class="empty-sub">换个筛选条件，或点击右下角上报</text>
+  </view>
+
+  <view wx:for="{{list}}" wx:key="id" class="ticket pr-border-{{item.priorityTone}}" data-id="{{item.id}}" bindtap="goDetail">
+    <view class="tk-row1">
+      <text class="badge st-{{item.statusTone}}">{{item.statusLabel}}</text>
+      <text class="tk-type">{{item.typeLabel}}</text>
+      <text class="tk-time">{{item.timeText}}</text>
+    </view>
+    <text class="tk-title">{{item.title}}</text>
+    <view class="tk-row2">
+      <text class="tk-loc">{{item.location}}</text>
+      <text class="tk-due {{item.overdue ? 'is-over' : ''}}">{{item.dueText}}</text>
+    </view>
+    <view class="tk-row3">
+      <text class="tk-person">责任人 {{item.assigneeText}}</text>
+      <text class="tk-code">{{item.code}}</text>
+    </view>
+  </view>
+
+  <view class="tail"></view>
+</view>

@@ -1,0 +1,94 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-head">
+      <view class="hero-left">
+        <text class="hero-greet">{{greeting}}，{{profile.name}}</text>
+        <text class="hero-sub">{{profile.dept}} · {{roleShort}} · {{dateText}}</text>
+      </view>
+      <view class="hero-avatar" bindtap="goProfile">{{profile.initials}}</view>
+    </view>
+
+    <view class="hero-stats">
+      <view class="hs">
+        <text class="hs-n num">{{stats.open}}</text>
+        <text class="hs-l">未闭环</text>
+      </view>
+      <view class="hs-div"></view>
+      <view class="hs">
+        <text class="hs-n num">{{stats.overdue}}</text>
+        <text class="hs-l">已超期</text>
+      </view>
+      <view class="hs-div"></view>
+      <view class="hs">
+        <text class="hs-n num">{{stats.confirming}}</text>
+        <text class="hs-l">待确认</text>
+      </view>
+      <view class="hs-div"></view>
+      <view class="hs">
+        <text class="hs-n num">{{stats.closeRate}}%</text>
+        <text class="hs-l">闭环率</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">待我处理</text>
+        <text class="card-link" bindtap="goTickets">全部工单 ›</text>
+      </view>
+
+      <view wx:if="{{todo.length === 0}}" class="empty">
+        <text class="empty-title">暂时没有待办</text>
+        <text class="empty-sub">手上的活都清完了</text>
+      </view>
+
+      <view wx:for="{{todo}}" wx:key="id" class="todo" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="todo-top">
+          <text class="badge st-{{item.statusTone}}">{{item.statusLabel}}</text>
+          <text class="todo-type">{{item.typeLabel}}</text>
+          <text class="todo-time">{{item.timeText}}</text>
+        </view>
+        <text class="todo-title">{{item.title}}</text>
+        <view class="todo-foot">
+          <text class="todo-zone">{{item.location}}</text>
+          <text class="todo-due {{item.overdue ? 'is-over' : ''}}">{{item.dueText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">片区检查四色图</text>
+        <text class="card-link">均分 {{avg}}</text>
+      </view>
+
+      <view class="zone-grid">
+        <view wx:for="{{zones}}" wx:key="id" class="zone-cell" style="background:{{item.soft}}">
+          <view class="zc-top">
+            <text class="zc-grade" style="color:{{item.color}}">{{item.level}}</text>
+            <text class="zc-score">{{item.score}}</text>
+          </view>
+          <text class="zc-name">{{item.name}}</text>
+        </view>
+      </view>
+
+      <view class="legend">
+        <view class="legend-item"><view class="legend-dot" style="background:#16a34a"></view><text>优秀</text></view>
+        <view class="legend-item"><view class="legend-dot" style="background:#2563eb"></view><text>良好</text></view>
+        <view class="legend-item"><view class="legend-dot" style="background:#f59e0b"></view><text>一般</text></view>
+        <view class="legend-item"><view class="legend-dot" style="background:#dc2626"></view><text>差</text></view>
+      </view>
+    </view>
+
+    <view class="quick">
+      <view wx:for="{{quickItems}}" wx:key="type" class="quick-item" data-type="{{item.type}}" bindtap="goCreate">
+        <view class="qi-mark" style="background:{{item.soft}};color:{{item.color}}">{{item.mark}}</view>
+        <text class="qi-label">{{item.label}}</text>
+        <text class="qi-desc">{{item.desc}}</text>
+      </view>
+    </view>
+
+    <view class="foot-note">演示数据存在本机 · 可在「我的」切换身份查看不同角色视角</view>
+  </view>
+</view>

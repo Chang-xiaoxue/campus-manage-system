@@ -1,0 +1,82 @@
+<view class="page">
+  <view class="block">
+    <text class="block-title">上报类型</text>
+    <view class="types">
+      <view wx:for="{{types}}" wx:key="key" class="type {{type === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="onType">
+        <text class="type-label">{{item.label}}</text>
+        <text class="type-desc">{{item.desc}}</text>
+      </view>
+    </view>
+    <text class="type-tip">{{typeDesc}}</text>
+  </view>
+
+  <view class="block">
+    <view class="row">
+      <text class="row-label">标题<text class="req">*</text></text>
+      <input class="row-input" value="{{title}}" bindinput="onTitle" placeholder="一句话说清问题" placeholder-class="ph" maxlength="40" />
+    </view>
+
+    <view class="row row-col">
+      <text class="row-label">具体描述<text class="req">*</text></text>
+      <textarea class="area" value="{{desc}}" bindinput="onDesc" placeholder="时间、位置、影响范围，写得越具体处理越快" placeholder-class="ph" maxlength="300" auto-height />
+    </view>
+
+    <block wx:for="{{fields}}" wx:key="name">
+      <view class="row" wx:if="{{item.type === 'select'}}">
+        <text class="row-label">{{item.label}}<text class="req" wx:if="{{item.required}}">*</text></text>
+        <picker range="{{item.options}}" value="{{item.index < 0 ? 0 : item.index}}" data-index="{{index}}" bindchange="onFieldSelect">
+          <view class="row-picker {{item.value ? '' : 'ph'}}">{{item.value ? item.value : '请选择'}}</view>
+        </picker>
+      </view>
+      <view class="row row-col" wx:else>
+        <text class="row-label">{{item.label}}</text>
+        <textarea class="area" data-index="{{index}}" value="{{item.value}}" bindinput="onFieldInput" placeholder="{{item.placeholder}}" placeholder-class="ph" auto-height />
+      </view>
+    </block>
+
+    <view class="row">
+      <text class="row-label">所属片区<text class="req">*</text></text>
+      <picker range="{{zoneNames}}" value="{{zoneIndex < 0 ? 0 : zoneIndex}}" bindchange="onZone">
+        <view class="row-picker {{zoneIndex >= 0 ? '' : 'ph'}}">{{zoneIndex >= 0 ? zoneNames[zoneIndex] : '请选择'}}</view>
+      </picker>
+    </view>
+
+    <view class="row">
+      <text class="row-label">具体位置</text>
+      <input class="row-input" value="{{location}}" bindinput="onLocation" placeholder="如：3 号楼 4 层 402" placeholder-class="ph" />
+    </view>
+
+    <view class="row row-last">
+      <text class="row-label">优先级</text>
+      <picker range="{{priorities}}" value="{{priorityIndex}}" bindchange="onPriority">
+        <view class="row-picker">{{priorities[priorityIndex]}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="block">
+    <view class="block-head">
+      <text class="block-title">现场照片</text>
+      <text class="block-note">最多 3 张</text>
+    </view>
+    <view class="photos">
+      <view wx:for="{{photos}}" wx:key="*this" class="photo">
+        <image class="photo-img" src="{{item}}" mode="aspectFill" data-src="{{item}}" bindtap="previewPhoto" />
+        <view class="photo-del" data-index="{{index}}" catchtap="removePhoto">×</view>
+      </view>
+      <view wx:if="{{photos.length < 3}}" class="photo-add" bindtap="addPhoto">
+        <text class="pa-plus">+</text>
+        <text class="pa-text">拍照</text>
+      </view>
+    </view>
+    <view class="photo-alt" bindtap="useDemo">取不到照片？用示例图代替</view>
+    <text wx:if="{{tip}}" class="tip">{{tip}}</text>
+  </view>
+
+  <view class="note">提交后进入「待受理」，由社区处或物业派单。整改后需上传照片才能申请验收。</view>
+  <view class="footer-space"></view>
+</view>
+
+<view class="footer">
+  <view class="btn btn-primary {{submitting ? 'btn-disabled' : ''}}" bindtap="submit">{{submitting ? '提交中…' : '提交上报'}}</view>
+</view>

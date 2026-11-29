@@ -1,0 +1,229 @@
+.block {
+  background: #ffffff;
+  border-radius: 28rpx;
+  margin: 24rpx 24rpx 0;
+  padding: 30rpx 32rpx;
+  box-shadow: 0 2rpx 16rpx rgba(16, 24, 40, 0.04);
+}
+
+.me-block {
+  margin-top: 24rpx;
+}
+
+.me {
+  display: flex;
+  align-items: center;
+}
+
+.me-avatar {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 28rpx;
+  background: #eff4ff;
+  color: #1d4ed8;
+  font-size: 44rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 112rpx;
+}
+
+.me-info {
+  flex: 1;
+  min-width: 0;
+  margin-left: 24rpx;
+}
+
+.me-name {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #101828;
+}
+
+.me-sub {
+  display: block;
+  font-size: 23rpx;
+  color: #667085;
+  margin-top: 6rpx;
+}
+
+.me-sub2 {
+  display: block;
+  font-size: 21rpx;
+  color: #b0b6c0;
+  margin-top: 2rpx;
+}
+
+.me-tag {
+  align-self: flex-start;
+  font-size: 21rpx;
+  color: #1d4ed8;
+  background: #eff4ff;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.me-stats {
+  display: flex;
+  align-items: center;
+  margin-top: 30rpx;
+  padding-top: 26rpx;
+  border-top: 1rpx solid #f2f4f7;
+}
+
+.ms {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ms-n {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #101828;
+}
+
+.ms-n.warn {
+  color: #dc2626;
+}
+
+.ms-l {
+  font-size: 21rpx;
+  color: #98a2b3;
+  margin-top: 4rpx;
+}
+
+.ms-div {
+  width: 1rpx;
+  height: 40rpx;
+  background: #f2f4f7;
+}
+
+.block-title {
+  display: block;
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #101828;
+}
+
+.block-tip {
+  display: block;
+  font-size: 21rpx;
+  color: #98a2b3;
+  margin: 8rpx 0 18rpx;
+  line-height: 1.6;
+}
+
+.role {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 18rpx;
+  border-radius: 18rpx;
+  margin-bottom: 10rpx;
+  background: #fafbfc;
+  border: 2rpx solid transparent;
+}
+
+.role.on {
+  background: #eff4ff;
+  border-color: #bfd3ff;
+}
+
+.role-badge {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #475467;
+  font-size: 26rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid #eaecf0;
+}
+
+.role.on .role-badge {
+  color: #1d4ed8;
+  border-color: #bfd3ff;
+}
+
+.role-text {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.role-name {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #101828;
+}
+
+.role-dept {
+  display: block;
+  font-size: 21rpx;
+  color: #98a2b3;
+  margin-top: 2rpx;
+}
+
+.role-tag {
+  font-size: 21rpx;
+  color: #667085;
+  background: #f2f4f7;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+.role.on .role-tag {
+  background: #dbe7ff;
+  color: #1d4ed8;
+}
+
+.role-check {
+  font-size: 20rpx;
+  color: #1d4ed8;
+  margin-left: 12rpx;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  border-bottom: 1rpx solid #f4f5f7;
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.item-text {
+  font-size: 27rpx;
+  color: #344054;
+}
+
+.item-danger .item-text {
+  color: #b91c1c;
+}
+
+.item-arrow {
+  font-size: 30rpx;
+  color: #c4c9d2;
+}
+
+.note {
+  text-align: center;
+  padding: 40rpx 48rpx 30rpx;
+}
+
+.note text {
+  display: block;
+  font-size: 21rpx;
+  color: #b0b6c0;
+  line-height: 1.8;
+}

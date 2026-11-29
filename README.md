@@ -48,6 +48,12 @@ npm run dev        # 开发模式，http://localhost:3000
 >
 > 若 `pnpm` 报 `拒绝访问 (os error 5)`，是 Windows 上脚本执行受限，改用 `npm run` 即可；命令也可直接写成 `node node_modules/next/dist/bin/next dev`。
 
+### 小程序端（移动形态）
+
+移动端在同一仓库的 `miniprogram/`，独立工程，不与 Web 端共用运行时。业务模型同源：同一套状态机、同一套角色权限、同一套四类业务字段。详见 [`miniprogram/README.md`](miniprogram/README.md)。
+
+它是「现场作业」的形态——师生随手报、物业到场处置拍照、发起人确认，正适合手机。
+
 ---
 
 ## 二、演示账号
@@ -162,6 +168,10 @@ campus-manage-system/
 │   ├── clean_docx.py          裁掉模板残留图片
 │   ├── inspect_*.py           模板排查工具（大纲 / 样式 / 封面）
 │   └── README.md              改封面、改正文、重新生成都在这
+├── miniprogram/               ★ 小程序端（移动形态，独立工程）
+│   ├── pages/                 工作台 / 工单 / 上报 / 详情 / 消息 / 我的
+│   ├── utils/                 状态机（与 lib/workflow 同源）+ 数据层 + 演示数据
+│   └── tools/                 结构自检 / 流程测试 / 图标与演示图生成
 └── .tmp/                      本地临时脚本（不入库）
 ```
 

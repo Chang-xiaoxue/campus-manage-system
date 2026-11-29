@@ -1,0 +1,159 @@
+<view class="page" wx:if="{{ticket}}">
+  <view class="head">
+    <view class="head-row">
+      <text class="badge st-{{ticket.statusTone}}">{{ticket.statusLabel}}</text>
+      <text wx:if="{{ticket.priorityTone === 'urgent'}}" class="badge pr-urgent">紧急</text>
+      <text wx:elif="{{ticket.priorityTone === 'high'}}" class="badge pr-high">高优先级</text>
+      <text class="head-code">{{ticket.code}}</text>
+    </view>
+    <text class="head-title">{{ticket.title}}</text>
+    <view class="head-meta">
+      <text>{{ticket.typeLabel}}</text>
+      <text class="dot">·</text>
+      <text>{{ticket.zoneName}}</text>
+      <text class="dot">·</text>
+      <text>{{ticket.createdText}} 提交</text>
+    </view>
+
+    <view class="prog">
+      <view class="prog-info">
+        <text class="prog-label">处理时限</text>
+        <text class="prog-text prog-t-{{progressTone}}">{{progressText}}</text>
+      </view>
+      <view class="prog-track">
+        <view class="prog-fill prog-f-{{progressTone}}" style="width:{{progress}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{beforePhotos.length > 0 || afterPhotos.length > 0}}">
+    <view class="card-head">
+      <text class="card-title">整改前后对比</text>
+      <text class="card-link">影像留痕</text>
+    </view>
+    <view class="compare">
+      <view class="cp-side">
+        <text class="cp-tag cp-before">整改前</text>
+        <image wx:if="{{beforePhotos.length > 0}}" class="cp-img" src="{{beforePhotos[0]}}" mode="aspectFill" data-src="{{beforePhotos[0]}}" data-urls="{{beforePhotos}}" bindtap="previewLog" />
+        <view wx:else class="cp-empty">未上传</view>
+      </view>
+      <view class="cp-arrow">›</view>
+      <view class="cp-side">
+        <text class="cp-tag cp-after">整改后</text>
+        <image wx:if="{{afterPhotos.length > 0}}" class="cp-img" src="{{afterPhotos[0]}}" mode="aspectFill" data-src="{{afterPhotos[0]}}" data-urls="{{afterPhotos}}" bindtap="previewLog" />
+        <view wx:else class="cp-empty">待上传</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">基本信息</text>
+    </view>
+    <view class="cell">
+      <text class="cell-label">上报人</text>
+      <text class="cell-value">{{ticket.creatorName}}</text>
+    </view>
+    <view class="divider"></view>
+    <view class="cell">
+      <text class="cell-label">责任人</text>
+      <text class="cell-value">{{ticket.assigneeText}}</text>
+    </view>
+    <view class="divider"></view>
+    <view class="cell">
+      <text class="cell-label">位置</text>
+      <text class="cell-value">{{ticket.location}}</text>
+    </view>
+    <block wx:for="{{ticket.fieldLines}}" wx:key="label">
+      <view class="divider"></view>
+      <view class="cell">
+        <text class="cell-label">{{item.label}}</text>
+        <text class="cell-value">{{item.value}}</text>
+      </view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">情况描述</text>
+    </view>
+    <text class="desc">{{ticket.desc}}</text>
+    <view class="photos" wx:if="{{ticket.photos.length > 0}}">
+      <image wx:for="{{ticket.photos}}" wx:key="*this" class="ph-img" src="{{item}}" mode="aspectFill" data-src="{{item}}" data-urls="{{ticket.photos}}" bindtap="previewLog" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">处理过程</text>
+      <text class="card-link">{{ticket.logs.length}} 条记录</text>
+    </view>
+    <view class="tl">
+      <view wx:for="{{ticket.logs}}" wx:key="id" class="tl-item">
+        <view class="tl-dot {{item.stage === 'AFTER' ? 'tl-dot-ok' : ''}}"></view>
+        <view class="tl-body">
+          <view class="tl-head">
+            <text class="tl-label">{{item.label}}</text>
+            <text class="tl-time">{{item.timeText}}</text>
+          </view>
+          <text class="tl-by">{{item.by}} · {{item.roleText}}</text>
+          <text wx:if="{{item.note}}" class="tl-note">{{item.note}}</text>
+          <view wx:if="{{item.photos.length > 0}}" class="tl-photos">
+            <image wx:for="{{item.photos}}" wx:for-item="p" wx:key="*this" class="tl-photo" src="{{p}}" mode="aspectFill" data-src="{{p}}" data-urls="{{item.photos}}" bindtap="previewLog" />
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="action-space"></view>
+</view>
+
+<view class="actionbar" wx:if="{{ticket}}">
+  <view wx:for="{{ticket.actions}}" wx:key="key" class="abtn abtn-{{item.tone}}" data-key="{{item.key}}" bindtap="onAction">{{item.label}}</view>
+</view>
+
+<view class="mask" wx:if="{{sheet}}" bindtap="closeSheet"></view>
+
+<view class="sheet" wx:if="{{sheet}}">
+  <view class="sheet-head">
+    <text class="sheet-title">{{actionLabel}}</text>
+    <text class="sheet-close" bindtap="closeSheet">关闭</text>
+  </view>
+  <text class="sheet-tip">{{sheetTip}}</text>
+
+  <view class="sheet-block" wx:if="{{need.assignee}}">
+    <text class="sheet-label">承接人</text>
+    <picker range="{{assigneeNames}}" value="{{assigneeIndex}}" bindchange="onAssignee">
+      <view class="sheet-picker">{{assigneeIndex >= 0 ? assigneeNames[assigneeIndex] : '请选择'}}</view>
+    </picker>
+  </view>
+
+  <view class="sheet-block" wx:if="{{need.note}}">
+    <text class="sheet-label">说明</text>
+    <textarea class="sheet-area" value="{{note}}" bindinput="onNote" placeholder="写清处置过程、结果或退回原因" placeholder-class="ph" maxlength="200" auto-height />
+  </view>
+
+  <view class="sheet-block" wx:if="{{need.photo}}">
+    <view class="sheet-label-row">
+      <text class="sheet-label">整改后照片</text>
+      <text class="sheet-alt" bindtap="useDemo">用示例图</text>
+    </view>
+    <view class="photos">
+      <view wx:for="{{photos}}" wx:key="*this" class="photo">
+        <image class="photo-img" src="{{item}}" mode="aspectFill" data-src="{{item}}" bindtap="previewPhoto" />
+        <view class="photo-del" data-index="{{index}}" catchtap="removePhoto">×</view>
+      </view>
+      <view wx:if="{{photos.length < 3}}" class="photo-add" bindtap="addPhoto">
+        <text class="pa-plus">+</text>
+        <text class="pa-text">拍照</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="sheet-foot">
+    <view class="btn btn-ghost sheet-cancel" bindtap="closeSheet">取消</view>
+    <view class="btn btn-primary sheet-ok" bindtap="confirmAction">确认{{actionLabel}}</view>
+  </view>
+  <view class="safe-bottom"></view>
+</view>

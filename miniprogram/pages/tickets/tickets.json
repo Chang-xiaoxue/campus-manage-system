@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "工单",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#f4f5f7",
+  "usingComponents": {}
+}

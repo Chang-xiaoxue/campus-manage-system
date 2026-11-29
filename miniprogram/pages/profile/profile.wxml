@@ -1,0 +1,66 @@
+<view class="page">
+  <view class="block me-block">
+    <view class="me">
+      <view class="me-avatar">{{profile.initials}}</view>
+      <view class="me-info">
+        <text class="me-name">{{profile.name}}</text>
+        <text class="me-sub">{{profile.dept}}</text>
+        <text class="me-sub2">{{profile.sub}}</text>
+      </view>
+      <text class="me-tag">{{roleLabel}}</text>
+    </view>
+
+    <view class="me-stats">
+      <view class="ms">
+        <text class="ms-n num">{{stats.mine}}</text>
+        <text class="ms-l">我上报</text>
+      </view>
+      <view class="ms-div"></view>
+      <view class="ms">
+        <text class="ms-n num">{{stats.todo}}</text>
+        <text class="ms-l">待我处理</text>
+      </view>
+      <view class="ms-div"></view>
+      <view class="ms">
+        <text class="ms-n num">{{stats.closed}}</text>
+        <text class="ms-l">已闭环</text>
+      </view>
+      <view class="ms-div"></view>
+      <view class="ms">
+        <text class="ms-n num {{stats.overdue > 0 ? 'warn' : ''}}">{{stats.overdue}}</text>
+        <text class="ms-l">超期</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="block">
+    <text class="block-title">切换身份</text>
+    <text class="block-tip">同一个工单在不同角色手里能做的操作不同，切换后可对比权限差异。</text>
+
+    <view wx:for="{{profiles}}" wx:key="id" class="role {{profile.id === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="switchRole">
+      <view class="role-badge">{{item.initials}}</view>
+      <view class="role-text">
+        <text class="role-name">{{item.name}}</text>
+        <text class="role-dept">{{item.dept}}</text>
+      </view>
+      <text class="role-tag">{{item.roleShort}}</text>
+      <text wx:if="{{profile.id === item.id}}" class="role-check">当前</text>
+    </view>
+  </view>
+
+  <view class="block">
+    <view class="item" bindtap="about">
+      <text class="item-text">关于这个原型</text>
+      <text class="item-arrow">›</text>
+    </view>
+    <view class="item item-danger" bindtap="reset">
+      <text class="item-text">清空演示数据</text>
+      <text class="item-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="note">
+    <text>数据存于本机缓存，未接入账号体系</text>
+    <text>工单状态机与 Web 管理后台同源</text>
+  </view>
+</view>
