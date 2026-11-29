@@ -15,12 +15,18 @@ for _lib in (os.path.join(HERE, "pylibs"), os.path.join(ROOT, ".tmp", "pylibs"))
         sys.path.insert(0, _lib)
         break
 
-from docx import Document
-from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
-from docx.shared import Cm, Pt, RGBColor
+try:
+    from docx import Document
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt, RGBColor
+except ImportError:
+    raise SystemExit(
+        "缺少 python-docx。先安装（装到本目录，不写系统 Python 目录）：\n"
+        "    python -m pip install --target tools/report/pylibs -r tools/report/requirements.txt"
+    )
 
 # ── 模板 ────────────────────────────────────────────────────
 # 生成时沿用一份"自带学院样式"的 docx：封面分节、heading 1 / 标题2 的自动编号、
