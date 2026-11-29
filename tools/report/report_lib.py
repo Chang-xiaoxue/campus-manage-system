@@ -284,6 +284,19 @@ def figure(path, cap):
     p.add_run().add_picture(os.path.join(FIGS, path), width=Cm(14.4))
     caption(cap)
 
+def figure_pair(left, right, cap, width=6.7, gap="　"):
+    """两张竖图并排（如手机截图）：同一段落里两个内联图片，中间用一个全角空格隔开"""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.first_line_indent = Pt(0)
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(0)
+    p.add_run().add_picture(os.path.join(FIGS, left), width=Cm(width))
+    p.add_run(gap)
+    p.add_run().add_picture(os.path.join(FIGS, right), width=Cm(width))
+    caption(cap)
+
+
 def _cell(cell, text, bold=False, size=9.5, align=WD_ALIGN_PARAGRAPH.LEFT):
     cell.text = ""
     p = cell.paragraphs[0]

@@ -130,6 +130,15 @@ def make_before(fn, title, sub, kind, tone):
             d.line([(x, 330 - hh + 18), (x + 84, 330 - hh + 18)], fill=(168, 132, 96), width=2)
             d.line([(x + 42, 330 - hh), (x + 42, 330 - hh + 18)], fill=(168, 132, 96), width=2)
         d.line([(80, 330), (560, 330)], fill=(120, 132, 148), width=4)
+    elif kind == "tap":
+        # 水槽 + 龙头滴水：与「阀芯更换完成」的整改后照片配对
+        d.rectangle([70, 120, 570, 330], fill=(241, 245, 249), outline=(148, 163, 184), width=3)
+        d.rectangle([180, 250, 460, 330], fill=(226, 232, 240), outline=(148, 163, 184), width=3)
+        d.line([(320, 150), (320, 214), (392, 214), (392, 246)], fill=(148, 163, 184), width=9, joint="curve")
+        d.rectangle([300, 138, 344, 156], fill=(203, 213, 225))
+        for x, y, s in ((392, 262, 11), (398, 292, 7)):
+            water_drop(d, x, y, s, (56, 132, 220))
+        d.ellipse([300, 300, 470, 322], fill=(147, 197, 253))
     elif kind == "trash":
         d.rectangle([120, 110, 520, 330], fill=(245, 247, 250), outline=(148, 163, 184), width=3)
         for i, (x, y, w2, h2) in enumerate([(160, 250, 70, 80), (250, 268, 56, 62), (330, 240, 64, 90), (410, 276, 48, 54)]):
@@ -202,6 +211,7 @@ def main():
     make_before("demo-before-1.png", "整改前 · 卫生间软管渗漏", "3 号楼 402 室，地面已有积水", "leak", (220, 38, 38))
     make_before("demo-before-2.png", "整改前 · 消防通道堆物", "5 号楼 1 层东侧，通道被占用", "boxes", (220, 38, 38))
     make_before("demo-before-3.png", "整改前 · 垃圾房外溢", "4 号楼西侧，地面散落垃圾", "trash", (245, 158, 11))
+    make_before("demo-before-4.png", "整改前 · 厨房水龙头滴水", "2 号楼 501 室，水槽长期积水", "tap", (220, 38, 38))
 
     make_after("demo-after-1.png", "整改后 · 空调温度已调整", "图书馆 4 层，设定 25℃ 并调整送风", "cool", (22, 163, 74))
     make_after("demo-after-2.png", "整改后 · 充电线路已清理", "3 号楼门厅，已张贴禁止提示", "ev", (22, 163, 74))

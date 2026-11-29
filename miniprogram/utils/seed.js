@@ -232,9 +232,9 @@ function buildSeed(now) {
       assigneeName: "王建国",
       createdAt: now - 5.5 * D,
       dueAt: now - 4.5 * D,
-      photos: [],
+      photos: ["/images/demo-before-4.png"],
       logs: [
-        log("CREATE", "创建", "张明远", "STAFF", now - 5.5 * D, "", "NONE", []),
+        log("CREATE", "创建", "张明远", "STAFF", now - 5.5 * D, "厨房水龙头关不严，一直滴水。", "BEFORE", ["/images/demo-before-4.png"]),
         log("ASSIGN", "派单", "李慧", "COMMUNITY", now - 5.4 * D, "", "NONE", []),
         log("START", "开始处置", "王建国", "PROPERTY", now - 5.2 * D, "", "NONE", []),
         log("REPLY", "回复处理结果", "王建国", "PROPERTY", now - 5 * D, "更换阀芯，已试水无渗漏。", "AFTER", ["/images/demo-after-3.png"]),

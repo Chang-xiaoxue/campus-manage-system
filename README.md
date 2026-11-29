@@ -162,7 +162,7 @@ campus-manage-system/
 │   └── acceptance/            验收脚本（状态机 / 权限 / 列表导出 / 后台）
 ├── docs/                      设计文档与课程设计报告（.docx）
 ├── tools/report/              ★ 课程设计报告生成工具（Python + python-docx）
-│   ├── build_report.py        正文内容（1.9 万字 / 16 表 / 16 图）
+│   ├── build_report.py        正文内容（2 万字 / 16 表 / 25 图）
 │   ├── report_lib.py          排版层：克隆模板样式、替换封面、h1/h2/para/table
 │   ├── make_figs.py           画 16 张示意图 → figs/
 │   ├── clean_docx.py          裁掉模板残留图片
