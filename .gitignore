@@ -24,6 +24,9 @@ tools/report/__pycache__/
 # 报告的临时稿与生成中间文件
 tools/report/_test.docx
 *.docx.building
+# 封面个人信息（学号/姓名），只在本机使用
+tools/report/cover.env
+tools/report/.preview/
 
 # 本地数据库（由 prisma db push + seed 重建，不入库）
 prisma/dev.db

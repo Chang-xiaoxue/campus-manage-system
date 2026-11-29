@@ -18,8 +18,9 @@
     "verify:list": "node scripts/acceptance/phase2-check.mjs",
     "verify:admin": "node scripts/acceptance/admin-check.mjs",
     "uploads:gc": "node scripts/gc-uploads.mjs",
-    "report": "python tools/report/build_report.py && python tools/report/clean_docx.py",
-    "report:figs": "python tools/report/make_figs.py"
+    "report": "python tools/report/build_report.py && python tools/report/clean_docx.py && python tools/report/check_report.py",
+    "report:figs": "python tools/report/make_figs.py",
+    "report:check": "python tools/report/check_report.py"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

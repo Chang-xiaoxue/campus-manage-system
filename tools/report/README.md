@@ -1,6 +1,6 @@
-# 设计报告生成工具
+# 课程设计报告生成工具
 
-用代码生成 `docs/校园数智化管理平台-设计报告.docx`。改报告不用手改 Word：改脚本里的文字、
+用代码生成 `docs/校园数智化管理平台-课程设计报告.docx`。改报告不用手改 Word：改脚本里的文字、
 重新生成，样式、自动编号、页眉、图表位置都由脚本保证一致。
 
 > **为什么是 Python**：`.docx` 本质是 zip + XML，`python-docx` 能把某个段落/run 的格式
@@ -12,13 +12,15 @@
 | 文件 | 作用 |
 |---|---|
 | `report_lib.py` | 排版层：打开模板、抓取样式、替换封面、提供 `h1/h2/para/table/code/figure` |
-| `build_report.py` | 内容层：全文约 1.1 万字、9 张表、4 张图、5 段代码的调用都在这 |
-| `make_figs.py` | 画 3 张示意图（整改闭环 / 分层架构 / 状态机），输出到 `figs/` |
+| `build_report.py` | 内容层：约 1.9 万字、16 张表、16 张图、5 段代码的调用都在这 |
+| `make_figs.py` | 画全部示意图（架构 / 状态机 / 权限 / 上传 / 双端 / 覆盖率等），输出到 `figs/` |
 | `clean_docx.py` | 裁掉模板里未被引用的残留图片，并自检 rels 一致性 |
+| `check_report.py` | 自检图表编号：是否连续、编号是否重复、正文引用与题注是否对得上 |
 | `inspect_outline.py` | 查看任意 docx 的段落结构与样式（摸模板用） |
 | `inspect_styles.py` | 查看默认字体、标题样式、编号设置 |
 | `inspect_cover.py` | 查看封面每个 run 的字体字号，便于精确复刻 |
-| `figs/` | 3 张图，**已入库**；改了图要一起提交 |
+| `cover.env` | 封面个人信息（学号/姓名等），**不入库**，模板见下方 |
+| `figs/` | 全部配图，**已入库**；改了图要一起提交 |
 
 ## 环境准备
 
@@ -29,7 +31,7 @@
 python -m pip install --target tools/report/pylibs -r tools/report/requirements.txt
 ```
 
-脚本会优先从 `tools/report/pylibs` 找 `python-docx`，找不到再退回系统环境。
+脚本会优先从 `tools/report/pylibs` 找依赖，找不到再退回系统环境。
 
 ## 生成报告
 
@@ -42,48 +44,56 @@ python tools/report/build_report.py
 
 # 3) 清理模板残留图片（生成后必做）
 python tools/report/clean_docx.py
+
+# 4) 自检图表编号与引用
+python tools/report/check_report.py
 ```
 
-也可以用 npm 别名（内部就是上面两条命令）：
+也可以用 npm 别名（内部就是上面几条命令）：
 
 ```bash
-npm run report         # 生成 + 清理
+npm run report         # 生成 + 清理 + 自检
 npm run report:figs    # 只重画图
 ```
 
-产物：`docs/校园数智化管理平台-设计报告.docx`
+产物：`docs/校园数智化管理平台-课程设计报告.docx`
 
 ## 改封面
 
-封面字段在 `report_lib.py` 的 `for par in doc.paragraphs[:16]:` 循环里，
-`set_line(par, "值")` 的第二个参数就是填在下划线上的内容。
+封面信息从 `cover.env` 读入（键值对，支持中文，`#` 开头是注释），**这个文件已 gitignore**，
+学号姓名不会进公开仓库。复制一份改名即可：
 
-| 想改什么 | 改哪里 |
+```bash
+cp tools/report/cover.env.example tools/report/cover.env
+```
+
+| 变量 | 含义 |
 |---|---|
-| 课程名 | 循环上方 `t.replace("Internet协议原理与设计", "Web 应用系统开发")`；页眉那段还有一处同样的替换 |
-| 设计题目 | `set_line(par, "校园数智化管理平台的设计与实现")` |
-| 学院 / 专业 | `set_line(par, "       计算机科学学院       ")` 等 |
-| 学号 / 姓名 / 指导教师 | `set_line(par, "                     ")`，把空格换成自己的信息 |
-| 日期 | `runs[0].text = "2026 年 11 月"` |
+| `REPORT_COURSE` | 课程名，同时写进封面与页眉 |
+| `REPORT_TITLE` | 设计题目 |
+| `REPORT_COLLEGE` / `REPORT_MAJOR` | 学院 / 专业（前后的空格用于对齐下划线长度） |
+| `REPORT_SID` / `REPORT_NAME` / `REPORT_TEACHER` | 学号 / 姓名 / 指导教师 |
+| `REPORT_DATE` | 封面日期 |
 
-改完重新生成即可，字号、下划线、对齐都不受影响。
+不想维护文件时，直接用同名环境变量也能覆盖（环境变量优先）。
 
 ## 改正文
 
 `build_report.py` 从头到尾都是调用，读起来直观：
 
 ```python
-h1("研究背景和目的")          # 一级标题（Word 里自动编号为「1.」）
-h2("研究背景")                # 二级标题（自动编号为「1.1.」）
+h1("研究背景和目的")          # 一级标题（Word 里自动编号为「1」）
+h2("研究背景")                # 二级标题（自动编号为「1.1」）
 para("正文段落……")            # 正文，首行缩进
 code("const x = 1;")          # 等宽字体代码块
-table("表 4-1 角色职责", ["角色", "职责"], [["物业", "执行"]], widths=[3, 11])
-figure("figs/arch.png", "图 4-1 分层架构")
+table("表4-1  角色职责", ["角色", "职责"], [["物业", "执行"]], widths=[3, 11])
+figure("arch.png", "图4-1  分层架构")
 ```
 
 - **加一章**：在文件末尾按同样顺序追加 `h1(...)` / `h2(...)` / `para(...)`
 - **表格列宽**：`widths` 单位 cm，合计超过 14.4cm（正文宽度）会自动等比压缩
-- **图片路径**：相对 `tools/report/`，放到 `figs/` 下最省事
+- **图片路径**：相对 `figs/`，题注格式为「图4-1␣␣说明」，两个空格分隔编号与说明
+- **图表编号**：手工维护，但 `check_report.py` 会校验连续性与引用，跑一遍就知道有没有错
 
 ## 模板与输出
 
@@ -111,5 +121,7 @@ python tools/report/build_report.py
 
 - **生成前先关掉 Word**：脚本最后用 `os.replace` 原子替换，文件被占用会报错（但原文件不会损坏）
 - 模板的一级标题样式名是英文 `Heading 1`、二级是中文 `标题2`，脚本两者都认；**不要按固定下标取样式**（原模板在 body 第 19 个元素、自举时在第 16 个，会错位）
-- 生成后务必跑 `clean_docx.py`，否则模板自带的未引用图片会留在包里
-- **一致性基准**：生成后应为 15 页 / 9566 字 / 198 段 / 9 表 / 4 图。数字对不上说明模板或内容被改过，值得查一眼
+- 生成后务必跑 `clean_docx.py`，否则模板自带的未引用图片会留在包里（19 MB → 1.3 MB）
+- **一致性基准**：生成后应为 16 图 / 16 表 / 约 1.9 万字 / 约 33 页（按版面几何估算）。
+  数字对不上说明模板或内容被改过，值得查一眼
+- 页数只能估算：本机 Word 的 COM 自动化被安全策略拦着，脚本按文本行数、图高与表格行数折算

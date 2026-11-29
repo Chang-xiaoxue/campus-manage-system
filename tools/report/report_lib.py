@@ -39,7 +39,7 @@ _ORIGINAL_TPL = (
     "22_罗湘菲_课设报告-基于MQTT协议和STM32的智慧果园管理系统.docx"
 )
 OUT = os.environ.get("REPORT_OUT") or os.path.join(
-    ROOT, "docs", "校园数智化管理平台-设计报告.docx"
+    ROOT, "docs", "校园数智化管理平台-课程设计报告.docx"
 )
 FIGS = os.path.join(HERE, "figs")
 
@@ -133,6 +133,19 @@ for _ch in children:
 assert H1_PPR is not None and H2_PPR is not None, "未取到模板标题样式"
 
 # ── 2. 封面字段替换 ──
+# 字段值可由环境变量覆盖，默认留空由使用者自己填，避免把示例人物信息带进别人的报告。
+CV = {
+    "title": os.environ.get("REPORT_TITLE", "校园数智化管理平台的设计与实现"),
+    "course": os.environ.get("REPORT_COURSE", "Web 应用系统开发"),
+    "college": os.environ.get("REPORT_COLLEGE", "                     "),
+    "major": os.environ.get("REPORT_MAJOR", "                     "),
+    "sid": os.environ.get("REPORT_SID", "                     "),
+    "name": os.environ.get("REPORT_NAME", "                     "),
+    "teacher": os.environ.get("REPORT_TEACHER", "                     "),
+    "date": os.environ.get("REPORT_DATE", "2026 年 11 月"),
+}
+
+
 def set_line(par, value, keep_label=True):
     """保留 run0（标签），其余重建为一个带下划线的值 run"""
     runs = par.runs
@@ -154,25 +167,25 @@ for par in doc.paragraphs[:16]:
     if "Internet协议原理与设计" in t:
         for r in par.runs:
             if "Internet协议原理与设计" in r.text:
-                r.text = r.text.replace("Internet协议原理与设计", "Web 应用系统开发")
+                r.text = r.text.replace("Internet协议原理与设计", CV["course"])
     elif t.strip().startswith("设计题目"):
-        set_line(par, "校园数智化管理平台的设计与实现")
+        set_line(par, CV["title"])
     elif t.replace(" ", "").startswith("学院"):
-        set_line(par, "       计算机科学学院       ")
+        set_line(par, CV["college"])
     elif t.replace(" ", "").startswith("专业"):
-        set_line(par, "     计算机科学与技术       ")
+        set_line(par, CV["major"])
     elif t.replace(" ", "").startswith("学号"):
-        set_line(par, "                     ")
+        set_line(par, CV["sid"])
     elif t.replace(" ", "").startswith("姓名"):
-        set_line(par, "                     ")
+        set_line(par, CV["name"])
     elif t.strip().startswith("指导教师"):
-        set_line(par, "                     ")
+        set_line(par, CV["teacher"])
     elif re.search(r"\d{4}\s*年", t):
         runs = par.runs
         if runs:
             for r in runs[1:]:
                 r._element.getparent().remove(r._element)
-            runs[0].text = "2026 年 11 月"
+            runs[0].text = CV["date"]
 
 # 页眉里的课程名与个人信息
 for sec in doc.sections:
@@ -181,9 +194,10 @@ for sec in doc.sections:
             for par in hdr.paragraphs:
                 txt = par.text
                 if "Internet协议原理与设计" in txt:
-                    new = txt.replace("Internet协议原理与设计", "Web 应用系统开发")
-                    new = new.replace("42212211", "").replace("罗湘菲", "")
-                    new = new.replace("学号：", "学号：        ").replace("姓名：", "姓名：        ")
+                    new = txt.replace("Internet协议原理与设计", CV["course"])
+                    new = new.replace("42212211", CV["sid"].strip())
+                    new = new.replace("罗湘菲", CV["name"].strip())
+                    new = new.replace("学号：", "学号：").replace("姓名：", "姓名：")
                     for r in list(par.runs)[1:]:
                         r._element.getparent().remove(r._element)
                     par.runs[0].text = new

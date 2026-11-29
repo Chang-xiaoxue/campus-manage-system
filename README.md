@@ -160,12 +160,14 @@ campus-manage-system/
 │   ├── prepare-env.mjs        首次克隆时补 .env
 │   ├── gc-uploads.mjs         孤儿图片清理
 │   └── acceptance/            验收脚本（状态机 / 权限 / 列表导出 / 后台）
-├── docs/                      设计文档与设计报告（.docx）
-├── tools/report/              ★ 设计报告生成工具（Python + python-docx）
-│   ├── build_report.py        正文内容（1.1 万字 / 9 表 / 4 图）
+├── docs/                      设计文档与课程设计报告（.docx）
+├── tools/report/              ★ 课程设计报告生成工具（Python + python-docx）
+│   ├── build_report.py        正文内容（1.9 万字 / 16 表 / 16 图）
 │   ├── report_lib.py          排版层：克隆模板样式、替换封面、h1/h2/para/table
-│   ├── make_figs.py           画 3 张示意图 → figs/
+│   ├── make_figs.py           画 16 张示意图 → figs/
 │   ├── clean_docx.py          裁掉模板残留图片
+│   ├── check_report.py        图表编号与引用自检
+│   ├── cover.env.example      封面信息模板（复制成 cover.env 填自己的）
 │   ├── inspect_*.py           模板排查工具（大纲 / 样式 / 封面）
 │   └── README.md              改封面、改正文、重新生成都在这
 ├── miniprogram/               ★ 小程序端（移动形态，独立工程）
@@ -302,8 +304,9 @@ assertTicketVisible(id, user) // 详情内部复用同一个 where 做断言
 | `node scripts/acceptance/permission-check.mjs` | 越权访问验收（需 dev 已启动） |
 | `node scripts/acceptance/phase2-check.mjs` | 分页 / 筛选 / 导出验收 |
 | `node scripts/acceptance/admin-check.mjs` | 后台 CRUD 与配置停用行为验收 |
-| `npm run report` | 重新生成设计报告（`docs/校园数智化管理平台-设计报告.docx`） |
-| `npm run report:figs` | 重画报告里的 3 张示意图 |
+| `npm run report` | 重新生成课程设计报告（`docs/校园数智化管理平台-课程设计报告.docx`）：生成 → 裁残留图 → 查图表编号 |
+| `npm run report:figs` | 重画报告里的 16 张示意图 |
+| `npm run report:check` | 只跑图表编号与引用自检 |
 
 > 后三个脚本默认连 `http://127.0.0.1:3000`，换端口时加 `BASE_URL=http://127.0.0.1:3001`。
 

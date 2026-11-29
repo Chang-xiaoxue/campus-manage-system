@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SRC = os.environ.get("REPORT_OUT") or os.path.join(
-    ROOT, "docs", "校园数智化管理平台-设计报告.docx"
+    ROOT, "docs", "校园数智化管理平台-课程设计报告.docx"
 )
 NS_REL = "http://schemas.openxmlformats.org/package/2006/relationships"
 
