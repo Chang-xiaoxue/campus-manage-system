@@ -24,8 +24,8 @@ if os.path.isfile(_ENV_FILE):
             _k, _v = _line.split("=", 1)
             os.environ.setdefault(_k.strip(), _v.strip())
 
-# 先指定输出位置，report_lib 在导入时读取
-os.environ.setdefault("REPORT_OUT", os.path.join(ROOT, "docs", "校园数智化管理平台-课程设计报告.docx"))
+# 输出位置由 paths.py 统一决定（可用 REPORT_OUT 覆盖），此处不再重复定义，
+# 免得与 clean_docx / check_report 里的默认值各自漂移。
 
 # report_lib 负责排版原语：h1 / h2 / para / table / code / figure / caption
 from report_lib import *  # noqa: F401,F403

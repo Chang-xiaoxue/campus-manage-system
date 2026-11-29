@@ -11,6 +11,7 @@
 
 | 文件 | 作用 |
 |---|---|
+| `paths.py` | **路径唯一真源**：输出文件名、`figs/`、仓库根都在这里；改文件名只改 `DOCX_NAME` |
 | `report_lib.py` | 排版层：打开模板、抓取样式、替换封面、提供 `h1/h2/para/table/code/figure` |
 | `build_report.py` | 内容层：约 1.9 万字、16 张表、16 张图、5 段代码的调用都在这 |
 | `make_figs.py` | 画全部示意图（架构 / 状态机 / 权限 / 上传 / 双端 / 覆盖率等），输出到 `figs/` |
@@ -116,6 +117,11 @@ python tools/report/build_report.py
 set REPORT_OUT=tools\report\_test.docx
 python tools/report/build_report.py
 ```
+
+**路径只写在 `paths.py` 一处**。改报告文件名时只改它的 `DOCX_NAME`，其余脚本自动跟随；
+`clean_docx.py` 拿到路径后先确认文件存在，不存在直接退出码 1 并打印路径——
+不会出现「清理的是另一份文件、却打印成功」这种静默错误（历史故障：改名后清理脚本
+仍在处理旧的《设计报告》，新报告里 69 张模板残留图原封不动，文件 19MB）。
 
 ## 注意事项
 

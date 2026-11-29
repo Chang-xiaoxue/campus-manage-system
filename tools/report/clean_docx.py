@@ -6,11 +6,11 @@ import shutil
 import zipfile
 from xml.etree import ElementTree as ET
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-SRC = os.environ.get("REPORT_OUT") or os.path.join(
-    ROOT, "docs", "校园数智化管理平台-课程设计报告.docx"
-)
+from paths import require_out
+
+# 路径由 paths.py 统一给出；文件不存在时 require_out 直接中断，
+# 不会出现"清理了另一份文件却打印成功"这种静默错误。
+SRC = require_out()
 NS_REL = "http://schemas.openxmlformats.org/package/2006/relationships"
 
 
@@ -80,5 +80,6 @@ for rf in [n for n in nn if n.endswith(".rels")]:
             p = os.path.normpath(os.path.join(os.path.dirname(rf).replace("_rels", ""), tgt)).replace("\\", "/")
             if p not in nn:
                 bad.append(p)
+print(f"处理 {os.path.basename(SRC)}（{SRC}）")
 print(f"删除 {len(drop)} 个未引用图片，{before/1e6:.2f}MB -> {os.path.getsize(SRC)/1e6:.2f}MB")
 print("自检：悬空媒体引用", len(bad), bad[:3])

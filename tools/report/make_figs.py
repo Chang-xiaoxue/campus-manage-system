@@ -21,8 +21,9 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "figs")
+from paths import FIGS
+
+OUT = FIGS
 os.makedirs(OUT, exist_ok=True)
 
 FONT = "C:/Windows/Fonts/msyh.ttc"

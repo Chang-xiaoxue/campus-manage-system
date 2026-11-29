@@ -4,10 +4,9 @@ import re
 import sys
 
 # ── 路径与依赖 ──────────────────────────────────────────────
-# 本文件在 tools/report/，ROOT 指向仓库根目录。所有相对路径都以 ROOT 为基准，
-# 因此在任何目录下执行都能跑对（不再依赖"必须先 cd 到项目根"）。
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
+# 路径统一由 paths.py 提供（唯一真源），本文件不再自己拼 docs/xxx.docx，
+# 避免"改名时漏改一处、脚本静默处理另一份文件"。
+from paths import FIGS, HERE, OUT, ROOT  # noqa: E402
 
 # python-docx 优先用仓库内的 pylibs（pip --target 装进来的，不污染系统盘）
 for _lib in (os.path.join(HERE, "pylibs"), os.path.join(ROOT, ".tmp", "pylibs")):
@@ -38,10 +37,6 @@ _ORIGINAL_TPL = (
     "D:/wechat/xwechat_files/wxid_27n3svaqybhs22_248d/msg/file/2026-11/"
     "22_罗湘菲_课设报告-基于MQTT协议和STM32的智慧果园管理系统.docx"
 )
-OUT = os.environ.get("REPORT_OUT") or os.path.join(
-    ROOT, "docs", "校园数智化管理平台-课程设计报告.docx"
-)
-FIGS = os.path.join(HERE, "figs")
 
 TPL = None
 for _cand in (os.environ.get("REPORT_TEMPLATE"), _ORIGINAL_TPL, OUT):

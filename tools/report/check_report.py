@@ -7,8 +7,7 @@ import os
 import re
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
+from paths import HERE, OUT, ROOT
 for _lib in (os.path.join(HERE, "pylibs"), os.path.join(ROOT, ".tmp", "pylibs")):
     if os.path.isdir(_lib):
         sys.path.insert(0, _lib)
@@ -16,9 +15,7 @@ for _lib in (os.path.join(HERE, "pylibs"), os.path.join(ROOT, ".tmp", "pylibs"))
 
 from docx import Document  # noqa: E402
 
-PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-    ROOT, "docs", "校园数智化管理平台-课程设计报告.docx"
-)
+PATH = sys.argv[1] if len(sys.argv) > 1 else OUT
 
 CAP = re.compile(r"^(图|表)\s?(\d+)-(\d+)\s+\S")
 REF = re.compile(r"(图|表)\s?(\d+)-(\d+)")
