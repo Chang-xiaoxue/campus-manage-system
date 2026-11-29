@@ -8,7 +8,12 @@ echo.
 echo   校园数智化管理平台（演示原型）
 echo   ------------------------------------
 
-rem ==== 1. 找 Node：优先系统已装，否则用 WorkBuddy 便携版 ====
+rem ==== 1. 找 Node：本机便携版 → 系统已装 → WorkBuddy 自带（三级回退）====
+if exist "D:\Desktop\nodejs\node.exe" (
+  set "PATH=D:\Desktop\nodejs;%PATH%"
+  echo   Node：D:\Desktop\nodejs
+  goto :haveNode
+)
 where node >nul 2>nul
 if not errorlevel 1 goto :haveNode
 set "BASE=%USERPROFILE%\.workbuddy\binaries\node\versions"
@@ -16,7 +21,7 @@ if not exist "%BASE%\current" goto :nonode
 set /p VER=<"%BASE%\current"
 if not exist "%BASE%\%VER%\node.exe" goto :nonode
 set "PATH=%BASE%\%VER%;%PATH%"
-echo   Node：便携版 %VER%
+echo   Node：WorkBuddy 便携版 %VER%
 
 :haveNode
 rem ==== 2. 首次运行补齐依赖与环境变量 ====
@@ -64,7 +69,9 @@ exit /b 0
 :nonode
 echo.
 echo   [错误] 没有找到 Node.js。
-echo   请安装 20 或以上版本： https://nodejs.org/
+echo   本项目用的便携版应放在： D:\Desktop\nodejs\node.exe
+echo   若已被移动或删除，去 https://nodejs.org/ 下载 Windows 免安装 zip
+echo   解压后改名为 nodejs 放回 D:\Desktop 即可。
 echo.
 pause
 exit /b 1

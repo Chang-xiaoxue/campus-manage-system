@@ -11,12 +11,14 @@
 
 ### Windows 最省事：双击 `启动.cmd`
 
-脚本会自己找 Node（系统装了就用系统的，没装就用 WorkBuddy 便携版），缺依赖就装、缺 `.env` 就建、缺构建就编译，最后等页面真能访问了再打开浏览器。
+脚本会自己找 Node（依次尝试 `D:\Desktop\nodejs`、系统 PATH、WorkBuddy 便携版），缺依赖就装、缺 `.env` 就建、缺构建就编译，最后等页面真能访问了再打开浏览器。
 
 - **直接双击** → 演示模式（生产构建，页面秒开，占内存少）
 - **`启动.cmd dev`** → 开发模式（改代码自动重编译，首次打开每个页面要等编译）
 
 ### 命令行方式
+
+> 前置条件：Node.js **20 或以上**（`node -v` 自查），npm 随 Node 一起安装。
 
 ```bash
 git clone git@github.com:Chang-xiaoxue/campus-manage-system.git
